@@ -1,14 +1,5 @@
 using System;
-using Unity.VisualScripting;
 using UnityEngine;
-
-[Serializable]
-public struct CameraSettings
-{
-    public Vector3 Offset;
-    public float Distance;
-    public float Zoom;
-}
 
 public class ThirdPersonCamera : MonoBehaviour
 {
@@ -17,70 +8,71 @@ public class ThirdPersonCamera : MonoBehaviour
 
     public Transform lookAt;
 
+    [SerializeField] private float cameraSensitivity = 4.0f;
+    [SerializeField] private float speedZoom = 15.0f;
+    [SerializeField] private float speedOffset = 15.0f;
+    [SerializeField] private float speedDistance = 15.0f;
+
+    [SerializeField] private Vector3 roamingOffset;
+    [SerializeField] private float roamingDistance = 5.0f;
+    [SerializeField] private float roamingZoom = 60.0f;
+
+    [SerializeField] private Vector3 aimingOffset;
+    [SerializeField] private float aimingDistance = 2.0f;
+    [SerializeField] private float aimingZoom = 40.0f;
+
     private float currentX = 0.0f;
     private float currentY = 0.0f;
-    public float sensivity = 4.0f;
-
-    public float zoomSpeed;
-
-    [SerializeField] CameraSettings FreeRoamSettings;
-    [SerializeField] CameraSettings WeaponDrawnSettings;
-
-    Vector3 currentOffset = Vector3.zero;
-    float currentDistance = 0.0f;
-
-    [SerializeField] float OffsetSpeed;
-    [SerializeField] float DistanceSpeed;
-    [SerializeField] Vector3 Camera_offset;
-    [SerializeField] float Camera_distance;
-    [SerializeField] float Camera_zoom;
-
-    float defaultZoom = 0.0f;
-
+    private Vector3 currentOffset = Vector3.zero;
+    private float currentDistance = 0.0f;
+    private float currentZoom = 0.0f;
 
     private void Start()
     {
         Cursor.lockState = CursorLockMode.Locked;
-        defaultZoom = Camera.main.fieldOfView;
-        currentDistance = FreeRoamSettings.Distance;
-        currentOffset = FreeRoamSettings.Offset;
+
+        currentOffset = roamingOffset;
+        currentDistance = roamingDistance;
+        currentZoom = roamingZoom;
+
+        Camera.main.fieldOfView = roamingZoom;
     }
-    private void Update()
+
+    private void LateUpdate()
     {
+        if (lookAt == null) return;
         UpdateThirdPersonCamera();
     }
+
     public void UpdateThirdPersonCamera()
     {
+        bool isAiming = Input.GetMouseButton(1);
 
-        currentOffset = Vector3.MoveTowards(currentOffset, Camera_offset, OffsetSpeed * Time.deltaTime);
-        currentDistance = Mathf.MoveTowards(currentDistance, Camera_distance, DistanceSpeed * Time.deltaTime);
+        Vector3 targetOffset = isAiming ? aimingOffset : roamingOffset;
+        float targetDistance = isAiming ? aimingDistance : roamingDistance;
+        float targetZoom = isAiming ? aimingZoom : roamingZoom;
 
-        bool isZooming = Input.GetMouseButton(1);
+        currentOffset = Vector3.MoveTowards(currentOffset, targetOffset, speedOffset * Time.deltaTime);
+        currentDistance = Mathf.MoveTowards(currentDistance, targetDistance, speedDistance * Time.deltaTime);
+        currentZoom = Mathf.MoveTowards(currentZoom, targetZoom, speedZoom * Time.deltaTime);
 
-        if (isZooming)
+        if (Camera.main != null)
         {
-            Camera.main.fieldOfView = Mathf.MoveTowards(Camera.main.fieldOfView, Camera_zoom, zoomSpeed * Time.deltaTime);
-        }
-        else
-        {
-            Camera.main.fieldOfView = Mathf.MoveTowards(Camera.main.fieldOfView, defaultZoom, zoomSpeed * Time.deltaTime);
+            Camera.main.fieldOfView = currentZoom;
         }
 
-        Vector3 finalOffset = Vector3.zero;
-        finalOffset += transform.right * currentOffset.x;
-        finalOffset += transform.up * currentOffset.y;
-        finalOffset += transform.forward * currentOffset.z;
-
-        currentX += Input.GetAxis("Mouse X") * sensivity * Time.deltaTime;
-        currentY -= Input.GetAxis("Mouse Y") * sensivity * Time.deltaTime;
-
+        currentX += Input.GetAxis("Mouse X") * cameraSensitivity;
+        currentY -= Input.GetAxis("Mouse Y") * cameraSensitivity;
         currentY = Mathf.Clamp(currentY, YMin, YMax);
 
-        Vector3 Direction = new Vector3(0, 0, -currentDistance);
+        Vector3 finalOffset = (transform.right * currentOffset.x) +
+                              (transform.up * currentOffset.y) +
+                              (transform.forward * currentOffset.z);
+
+        Vector3 direction = new Vector3(0, 0, -currentDistance);
         Quaternion rotation = Quaternion.Euler(currentY, currentX, 0);
 
-        transform.position = lookAt.position + finalOffset + rotation * Direction;
-
+        transform.position = lookAt.position + finalOffset + (rotation * direction);
         transform.LookAt(lookAt.position + finalOffset);
     }
 }
