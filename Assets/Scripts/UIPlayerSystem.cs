@@ -4,8 +4,8 @@ using UnityEngine.UI;
 public class UIPlayerSystem : MonoBehaviour
 {
     [SerializeField] private Image crosshair;
-    void Update()
+    public void UpdatePlayerUI(bool isAiming)
     {
-        crosshair.gameObject.SetActive(Input.GetMouseButton(1));
+        crosshair.gameObject.SetActive(isAiming);
     }
 }

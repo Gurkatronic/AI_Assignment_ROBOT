@@ -8,11 +8,11 @@ public class ThirdPersonWeapon : MonoBehaviour
     [SerializeField] LayerMask weapon_Layermask;
 
     float nextFire;
-    void Update()
+    public void UpdateWeapon(bool isFiring, bool isAiming)
     {
         if (nextFire > 1)
         {
-            if (!Input.GetMouseButton(0) || !Input.GetMouseButton(1)) return;
+            if (!isFiring || !isAiming) return;
 
             Weapon_Shoot();
             nextFire = 0;

@@ -38,16 +38,8 @@ public class ThirdPersonCamera : MonoBehaviour
         Camera.main.fieldOfView = roamingZoom;
     }
 
-    private void LateUpdate()
+    public void UpdateThirdPersonCamera(bool isAiming)
     {
-        if (lookAt == null) return;
-        UpdateThirdPersonCamera();
-    }
-
-    public void UpdateThirdPersonCamera()
-    {
-        bool isAiming = Input.GetMouseButton(1);
-
         Vector3 targetOffset = isAiming ? aimingOffset : roamingOffset;
         float targetDistance = isAiming ? aimingDistance : roamingDistance;
         float targetZoom = isAiming ? aimingZoom : roamingZoom;
