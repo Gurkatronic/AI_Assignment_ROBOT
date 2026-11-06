@@ -2924,6 +2924,37 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &7961869297073344622
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2879724123226142780}
+  m_Layer: 0
+  m_Name: BarrelEnd
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2879724123226142780
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7961869297073344622}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.00000008429388, y: -1, z: 0.00000023841855, w: 1.1723954e-13}
+  m_LocalPosition: {x: -0, y: 0.052, z: -0.472}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6227915927955615682}
+  m_LocalEulerAnglesHint: {x: 0, y: -180, z: 0}
 --- !u!1 &8199859857764605652
 GameObject:
   m_ObjectHideFlags: 0
@@ -3471,7 +3502,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 61377b0a36389f44cb2cbfe5891d3e2f, type: 3}
+      insertIndex: 0
+      addedObject: {fileID: 2879724123226142780}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 61377b0a36389f44cb2cbfe5891d3e2f, type: 3}
 --- !u!4 &6227915927955615682 stripped

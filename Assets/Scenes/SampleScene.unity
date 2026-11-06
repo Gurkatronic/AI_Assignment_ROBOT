@@ -3245,6 +3245,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: c4aa48c3ac7ecd749acc349abb924768, type: 3}
   m_PrefabInstance: {fileID: 630702935}
   m_PrefabAsset: {fileID: 0}
+--- !u!4 &608205505 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2879724123226142780, guid: 35fabbc3a6c32c04a92ab29b4dda299c, type: 3}
+  m_PrefabInstance: {fileID: 1640767311}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &622241830
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3604,11 +3609,11 @@ MonoBehaviour:
   speedZoom: 100
   speedOffset: 40
   speedDistance: 40
-  roamingOffset: {x: 0, y: 1.2, z: 0}
-  roamingDistance: 5
-  roamingZoom: 60
-  aimingOffset: {x: 1.5, y: 0.5, z: 0}
-  aimingDistance: 6
+  roamingOffset: {x: 0.46, y: 0.98, z: 0}
+  roamingDistance: 3.49
+  roamingZoom: 55
+  aimingOffset: {x: 1, y: 0.88, z: 0}
+  aimingDistance: 3.93
   aimingZoom: 40
 --- !u!1 &665179381 stripped
 GameObject:
@@ -12800,7 +12805,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ThirdPersonWeapon
   weapon_FireRate: 4
   weapon_Damage: 3
+  weapon_ProjectileSpeed: 25
+  weapon_Projectile: {fileID: 7411469983693828256, guid: 1fdf302f4b90bc348a2945a058694284, type: 3}
   weapon_HitEffect: {fileID: 135295317598816897, guid: 7d8a5918d968a3644bdbb3d08f4acc37, type: 3}
+  weapon_BarrelEnd: {fileID: 608205505}
   weapon_Layermask:
     serializedVersion: 2
     m_Bits: 1

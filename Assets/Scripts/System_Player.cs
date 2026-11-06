@@ -28,14 +28,15 @@ public class System_Player : MonoBehaviour
         input.y = Input.GetAxis("Vertical");
 
         player_Movement.UpdateMovement(isRunning, ref isAiming, input, ref isGrounded, ref jumpedThisFrame);
-        player_Weapon.UpdateWeapon(isFiring, isAiming);
+        bool fired = player_Weapon.UpdateWeapon(isFiring, isAiming);
         player_UI.UpdatePlayerUI(isAiming);
 
         player_Animator.SetPitch(pitch);
         player_Animator.SetIsAiming(isAiming);
-        player_Animator.SetMovement(isAiming ? input : new Vector2(0, input.magnitude));
+        player_Animator.SetMovement(isAiming ? new Vector2(input.y > -0.1f ? input.x : input.x * -1, input.y) : new Vector2(0, input.magnitude));
         player_Animator.SetGrounded(isGrounded);
         player_Animator.SetSpeed(isGrounded && isRunning ? 1.5f : 1.0f);
+        if (fired) player_Animator.SetTrigger("Shoot");
         if (jumpedThisFrame) player_Animator.SetTrigger("Jump");
     }
 
