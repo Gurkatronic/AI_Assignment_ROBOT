@@ -6,10 +6,14 @@ public class ThirdPersonMovement : MonoBehaviour
     [SerializeField] float character_walkingSpeed = 4;
     [SerializeField] float character_runningSpeed = 6;
     [SerializeField] float character_jumpForce = 6;
+
+    [SerializeField] float character_groundCheckRadius = 0.2f;
     [SerializeField] LayerMask character_groundLayer;
-    float character_gravityVelocity = 0;
-    CharacterController character_controller = null;
     [SerializeField] bool character_Grounded;
+    [SerializeField] Transform character_groundCheckTransform;
+
+    CharacterController character_controller = null;
+    float character_gravityVelocity = 0;
 
     private void Awake()
     {
@@ -57,8 +61,12 @@ public class ThirdPersonMovement : MonoBehaviour
     }
     bool IsGrounded()
     {
-        Vector3 capsuleBottom = transform.position + character_controller.center - Vector3.up * (character_controller.height * 0.5f - character_controller.radius);
-        float checkRadius = character_controller.radius * 1.2f;
-        return Physics.CheckSphere(capsuleBottom, checkRadius, character_groundLayer);
+        return Physics.CheckSphere(character_groundCheckTransform.position, character_groundCheckRadius, character_groundLayer);
+    }
+    private void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.green;
+        Gizmos.DrawWireSphere(character_groundCheckTransform.position, character_groundCheckRadius);
     }
 }
+

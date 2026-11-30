@@ -1,31 +1,47 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.VisualScripting;
 using UnityEngine;
 
 [Serializable]
 public class GridTile
 {
-    public Vector2Int tile_position;
-    public GameObject tile_object;
+    public GridTile(GameObject anObject) { tile_object = anObject; }
+    public readonly GameObject tile_object;
 }
 
 public class MapGrid : MonoBehaviour
 {
+    #region Singleton
+    public static MapGrid Instance;
+    private void Awake()
+    {
+        Instance = this;
+    }
+    #endregion
+
+    public static float MapGridMaxDist = 1;
     [SerializeField] int CellSize;
-    List<GridTile> tiles = new();
+    Dictionary<Vector2Int, GridTile> tiles = new();
+
+    public Dictionary<Vector2Int, GridTile> GetTiles()
+    {
+        if (tiles.Count == 0) FetchGrid();
+        return tiles;
+    }
 
     [ContextMenu("FetchGrid")]
     public void FetchGrid()
     {
+        MapGridMaxDist = CellSize * 1.5f;
         List<Transform> children = GetComponentsInChildren<Transform>().ToList();
         if (children.Contains(transform)) children.Remove(transform);
 
         tiles.Clear();
 
-        foreach(Transform t in children)
+        foreach (Transform t in children)
         {
-            GridTile newTile = new GridTile();
             t.transform.position = new Vector3(
                 Mathf.FloorToInt(t.transform.position.x),
                 Mathf.FloorToInt(t.transform.position.y),
@@ -33,10 +49,7 @@ public class MapGrid : MonoBehaviour
 
             Vector3 dividedPosition = t.position / CellSize;
 
-            newTile.tile_object = t.gameObject;
-            newTile.tile_position = new Vector2Int((int)dividedPosition.x, (int)dividedPosition.z);
-
-            tiles.Add(newTile);
+            tiles.Add(new Vector2Int((int)dividedPosition.x, (int)dividedPosition.z), new GridTile(t.gameObject));
         }
     }
 
@@ -44,9 +57,9 @@ public class MapGrid : MonoBehaviour
     {
         Gizmos.color = Color.green;
 
-        foreach(GridTile t in tiles)
+        foreach (var t in tiles)
         {
-            Gizmos.DrawWireSphere(new Vector3(t.tile_position.x, 0, t.tile_position.y) * CellSize, 0.3f);
+            Gizmos.DrawWireSphere(new Vector3(t.Key.x, 0, t.Key.y) * CellSize, 0.3f);
         }
     }
 }
