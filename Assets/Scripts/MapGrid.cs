@@ -23,6 +23,7 @@ public class MapGrid : MonoBehaviour
 
     public static float MapGridMaxDist = 1;
     [SerializeField] int CellSize;
+    public float GetCellSize => CellSize;
     Dictionary<Vector2Int, GridTile> tiles = new();
 
     public Dictionary<Vector2Int, GridTile> GetTiles()

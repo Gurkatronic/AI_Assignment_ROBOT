@@ -3,6 +3,7 @@ using UnityEngine;
 [RequireComponent(typeof(CharacterController))]
 public class ThirdPersonMovement : MonoBehaviour
 {
+    public static Vector3 playerPosition;
     [SerializeField] float character_walkingSpeed = 4;
     [SerializeField] float character_runningSpeed = 6;
     [SerializeField] float character_jumpForce = 6;
@@ -21,6 +22,7 @@ public class ThirdPersonMovement : MonoBehaviour
     }
     public void UpdateMovement(bool isRunning, ref bool isAiming, Vector2 input, ref bool isGrounded, ref bool jumpedThisFrame)
     {
+        playerPosition = transform.position;
         character_Grounded = IsGrounded();
         isGrounded = character_Grounded;
         if (!character_Grounded) isAiming = false;
