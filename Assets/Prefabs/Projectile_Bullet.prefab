@@ -170,6 +170,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Projectile
   Falloff: {x: 0, y: -1, z: 0}
   OnHitSpawn: {fileID: 135295317598816897, guid: 7d8a5918d968a3644bdbb3d08f4acc37, type: 3}
+  damageRadius: 0.6
+  SFX_Hit: {fileID: 8300000, guid: f9fe26e4c398e524c8298e355b412cde, type: 3}
+  SFX_Shoot: {fileID: 8300000, guid: 6db901d57a79d3e49a714be57d9142e9, type: 3}
 --- !u!65 &5303890801078759888
 BoxCollider:
   m_ObjectHideFlags: 0

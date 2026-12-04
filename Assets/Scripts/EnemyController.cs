@@ -1,12 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class EnemyController : MonoBehaviour
+// LEGACY CODE,
+// YOU DO NOT HAVE TO TOUCH THIS SCRIPT FOR A PASS
+
+public class EnemyController : MonoBehaviour, IDamageable
 {
     public struct TileContext
     {
-        // How the enemy sees and defines the tiles in the world
-        // pssst, maybe you could add like idk h cost? g cost? maybe even f cost?
         public TileContext(GridTile aTile) { tile = aTile; }
         public GridTile tile;
     }
@@ -14,17 +15,24 @@ public class EnemyController : MonoBehaviour
     [SerializeField] RobotAnimator controller_Animator;
     [SerializeField] float controller_MovementSpeed;
     [SerializeField] GameObject Projectile;
+    [SerializeField] GameObject Ragdoll;
+    [SerializeField] AudioClip SFX_Hit;
+    [SerializeField] AudioClip SFX_Death;
 
     public Dictionary<Vector2Int, TileContext> map = new Dictionary<Vector2Int, TileContext>();
     public List<Vector3> moveBuffer = new List<Vector3>();
     public List<Vector3> shootBuffer = new List<Vector3>();
 
+    public float Health;
+
     const float fireRate = 0.7f;
     float nextFire = 0;
+    bool isDead = false;
 
     Vector3 CurrentWorldPosition;
     public void InitializeController()
     {
+        Director.Instance.Enemies.Add(this);
         float minDist = float.MaxValue;
         controller_Animator.SetGrounded(true);
         foreach (var t in MapGrid.Instance.GetTiles())
@@ -84,17 +92,22 @@ public class EnemyController : MonoBehaviour
             }
         }
     }
+    public void AppendMoveBuffer(Vector2Int aPosition)
+    {
+        TryMove(aPosition);
+    }
     public bool TryMove(Vector2Int aPosition)
     {
         if (!map.ContainsKey(aPosition))
         {
-            moveBuffer.Clear();
+            Debug.LogError($"POSITION NOT ADDED TO MOVE BUFFER. POSITION NOT VALID {aPosition}");
             return false;
         }
 
         Vector3 from = moveBuffer.Count > 0 ? moveBuffer[moveBuffer.Count - 1] : transform.position;
         if (Vector3.Distance(from, map[aPosition].tile.tile_object.transform.position) > MapGrid.MapGridMaxDist)
         {
+            Debug.LogError($"POSITION NOT ADDED TO MOVE BUFFER. POSITION TOO FAR AWAY {aPosition}");
             return false;
         }
 
@@ -159,14 +172,14 @@ public class EnemyController : MonoBehaviour
         spawnPos += Vector3.up * 1.1f;
 
         Projectile bullet = Instantiate(Projectile, spawnPos, Quaternion.identity).GetComponent<Projectile>();
-        bullet.Initialize(direction.normalized * 100f, 5.0f);
+        bullet.Initialize(direction.normalized * 100f, 10);
     }
     private void OnDrawGizmos()
     {
         if (moveBuffer == null) return;
         if (shootBuffer == null) return;
 
-        if(shootBuffer.Count > 0)
+        if (shootBuffer.Count > 0)
         {
             float radius = 0.6f;
             Gizmos.color = Color.red;
@@ -180,5 +193,28 @@ public class EnemyController : MonoBehaviour
         {
             Gizmos.DrawWireSphere(pos, 0.4f);
         }
+    }
+
+    public void TakeDamage(float someDamage, Vector3 FromDirection, DamageSource aSource)
+    {
+        Health -= someDamage;
+        SoundManager.Instance.SpawnWorldSoundFX(SFX_Hit, transform.position);
+        if (Health > 0 || isDead) return;
+
+        if(Director.Instance.Enemies.Contains(this)) Director.Instance.Enemies.Remove(this);    
+
+        isDead = true;
+        GameObject newRagdoll = Instantiate(Ragdoll, transform.position, Quaternion.identity);
+        newRagdoll.transform.rotation = controller_Animator.transform.rotation;
+
+        Rigidbody[] rigidBodies = newRagdoll.GetComponentsInChildren<Rigidbody>();
+        Rigidbody body = rigidBodies[Random.Range(0, rigidBodies.Length)];
+        body.AddForce((FromDirection * 20) + Vector3.up * 10, ForceMode.Impulse);
+        Debug.Log(FromDirection);
+
+        SoundManager.Instance.SpawnWorldSoundFX(SFX_Death, transform.position);
+
+        Destroy(gameObject);
+        Destroy(newRagdoll, 15);
     }
 }

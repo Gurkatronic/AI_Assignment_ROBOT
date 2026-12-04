@@ -2,10 +2,19 @@ using UnityEngine;
 
 public class System_Player : MonoBehaviour
 {
+    #region Singleton
+    public static System_Player Instance;
+    private void Awake()
+    {
+        Instance = this;
+    }
+    #endregion
+
     [SerializeField] ThirdPersonMovement player_Movement;
     [SerializeField] ThirdPersonWeapon player_Weapon;
     [SerializeField] ThirdPersonCamera player_Camera;
     [SerializeField] UIPlayerSystem player_UI;
+    [SerializeField] PlayerDamage player_Damage;
 
     [SerializeField] RobotAnimator player_Animator;
 
@@ -13,9 +22,11 @@ public class System_Player : MonoBehaviour
     bool isAiming = false;
     bool isFiring = false;
     bool isGrounded = false;
+    public float GetPlayerHealthRatio => player_Damage.Health / player_Damage.MaxHealth;
 
     private void Update()
     {
+        player_UI.UpdateHealth(player_Damage.MaxHealth, player_Damage.Health);
         isRunning = Input.GetKey(KeyCode.LeftShift);
         isAiming = Input.GetMouseButton(1);
         isFiring = Input.GetMouseButton(0);
@@ -39,7 +50,10 @@ public class System_Player : MonoBehaviour
         if (fired) player_Animator.SetTrigger("Shoot");
         if (jumpedThisFrame) player_Animator.SetTrigger("Jump");
     }
-
+    public void TriggerScreenShake(float intensity, float duration = 0.25f)
+    {
+        player_Camera.TriggerScreenShake(intensity, duration);
+    }
     private void LateUpdate()
     {
         player_Camera.UpdateThirdPersonCamera(isAiming);

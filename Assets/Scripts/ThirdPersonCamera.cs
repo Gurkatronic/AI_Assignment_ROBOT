@@ -27,6 +27,10 @@ public class ThirdPersonCamera : MonoBehaviour
     private float currentDistance = 0.0f;
     private float currentZoom = 0.0f;
 
+    private float shakeIntensity = 0.0f;
+    private float shakeDuration = 0.0f;
+    private float shakeTimer = 0.0f;
+
     private void Start()
     {
         Cursor.lockState = CursorLockMode.Locked;
@@ -64,7 +68,26 @@ public class ThirdPersonCamera : MonoBehaviour
         Vector3 direction = new Vector3(0, 0, -currentDistance);
         Quaternion rotation = Quaternion.Euler(currentY, currentX, 0);
 
-        transform.position = lookAt.position + finalOffset + (rotation * direction);
-        transform.LookAt(lookAt.position + finalOffset);
+        Vector3 basePosition = lookAt.position + finalOffset + (rotation * direction);
+        Vector3 targetLookPoint = lookAt.position + finalOffset;
+
+        transform.position = basePosition + GetScreenShakeOffset();
+        transform.LookAt(targetLookPoint);
+    }
+    public void TriggerScreenShake(float intensity, float duration = 0.25f)
+    {
+        shakeIntensity = Mathf.Max(shakeIntensity, intensity);
+        shakeDuration = Mathf.Max(shakeDuration, duration);
+        shakeTimer = shakeDuration;
+    }
+
+    private Vector3 GetScreenShakeOffset()
+    {
+        shakeTimer -= Time.deltaTime;
+        float normalizedRemaining = Mathf.Clamp01(shakeTimer / shakeDuration);
+        float currentStrength = shakeIntensity * normalizedRemaining;
+
+        Vector2 randomXY = UnityEngine.Random.insideUnitCircle * currentStrength;
+        return (transform.right * randomXY.x) + (transform.up * randomXY.y);
     }
 }
