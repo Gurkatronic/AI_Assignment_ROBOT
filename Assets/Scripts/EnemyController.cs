@@ -32,7 +32,7 @@ public class EnemyController : MonoBehaviour, IDamageable
     Vector3 CurrentWorldPosition;
     public void InitializeController()
     {
-        Director.Instance.Enemies.Add(this);
+        Director.Instance.AddEnemy(this);
         float minDist = float.MaxValue;
         controller_Animator.SetGrounded(true);
         foreach (var t in MapGrid.Instance.GetTiles())
@@ -201,7 +201,7 @@ public class EnemyController : MonoBehaviour, IDamageable
         SoundManager.Instance.SpawnWorldSoundFX(SFX_Hit, transform.position);
         if (Health > 0 || isDead) return;
 
-        if(Director.Instance.Enemies.Contains(this)) Director.Instance.Enemies.Remove(this);    
+        if(Director.Instance.HasEnemy(this)) Director.Instance.RemoveEnemy(this);    
 
         isDead = true;
         GameObject newRagdoll = Instantiate(Ragdoll, transform.position, Quaternion.identity);
@@ -210,7 +210,6 @@ public class EnemyController : MonoBehaviour, IDamageable
         Rigidbody[] rigidBodies = newRagdoll.GetComponentsInChildren<Rigidbody>();
         Rigidbody body = rigidBodies[Random.Range(0, rigidBodies.Length)];
         body.AddForce((FromDirection * 20) + Vector3.up * 10, ForceMode.Impulse);
-        Debug.Log(FromDirection);
 
         SoundManager.Instance.SpawnWorldSoundFX(SFX_Death, transform.position);
 

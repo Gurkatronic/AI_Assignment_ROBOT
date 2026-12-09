@@ -11,15 +11,28 @@ public class Director : MonoBehaviour
     }
     #endregion
 
-    public Transform[] DropPodPoints;
-    public GameObject DropPod;
-    public List<EnemyController> Enemies;
+    [SerializeField] Transform[] DropPodPoints;
+    [SerializeField] GameObject DropPod;
+    [SerializeField] List<EnemyController> Enemies;
 
-    public GameObject EnemyPrefab;
-    public int MaxEnemies = 10;
-    public float EnemyTimer = 2;
+    [SerializeField] GameObject EnemyPrefab;
+    [SerializeField] int MaxEnemies = 10;
+    [SerializeField] float EnemyTimer = 2;
+
+    [SerializeField] int MaxBoids = 10;
+    [SerializeField] float BoidTimer = 2;
+
+    [SerializeField] BirdController birdController;
     float NextEnemy;
+    float NextBoid;
 
+    private void Start()
+    {
+        for (int i = 0; i < MaxBoids; i++)
+        {
+            birdController.SpawnBoid();
+        }
+    }
     private void Update()
     {
         if(Enemies.Count < MaxEnemies)
@@ -31,6 +44,16 @@ public class Director : MonoBehaviour
                 NextEnemy = 0;
             }
         }
+        //
+        if (birdController.BirdCount < MaxBoids)
+        {
+            NextBoid += Time.deltaTime;
+            if (NextBoid > BoidTimer)
+            {
+                birdController.SpawnBoid();
+                NextBoid = 0;
+            }
+        }
     }
 
     public void SpawnEnemy(Vector3 aPosition)
@@ -38,4 +61,8 @@ public class Director : MonoBehaviour
         DropPod pod = Instantiate(DropPod, aPosition, Quaternion.identity).GetComponent<DropPod>();
         pod.InitializeDropPod(EnemyPrefab);
     }
+
+    public void AddEnemy(EnemyController enemy) => Enemies.Add(enemy); 
+    public bool HasEnemy(EnemyController enemy) => Enemies.Contains(enemy); 
+    public void RemoveEnemy(EnemyController enemy) { if(Enemies.Contains(enemy)) Enemies.Remove(enemy); }
 }
