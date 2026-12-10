@@ -51,6 +51,7 @@ public class EnemyController : MonoBehaviour, IDamageable
     {
         if (shootBuffer.Count > 0)
         {
+            controller_Animator.SetMovement(Vector2.zero);
             if (nextFire < 1) nextFire += Time.deltaTime * fireRate;
             if (nextFire >= 1)
             {

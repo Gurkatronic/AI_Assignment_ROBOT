@@ -32,7 +32,7 @@ public class BirdController : MonoBehaviour
 
         Vector3 rndVelocity = Random.insideUnitSphere;
 
-        Boid boid = boidObject.AddComponent<Boid>();
+        Boid boid = boidObject.GetComponent<Boid>();
         boid.velocity = rndVelocity * boid_Speed;
 
         boids.Add(boid);
@@ -69,34 +69,37 @@ public class BirdController : MonoBehaviour
             }
 
             boids[x].velocity = (boids[x].velocity + Avoid).normalized * boid_Speed;
-            boids[x].velocity += BoundsVelocityCheck(boids[x].transform.position, boids[x].velocity, boid_Bounds / 2);
-            boids[x].transform.position = BoundsPositionCheck(boids[x].transform.position, boid_Bounds / 2);
+            boids[x].velocity += BoundsVelocityCheck(boids[x].transform.position, boid_Bounds * 0.5f);
+            boids[x].transform.position = BoundsPositionCheck(boids[x].transform.position, boid_Bounds * 0.5f);
         }
     }
-    public Vector3 BoundsPositionCheck(Vector3 aPoint, Vector3 bounds)
+    public Vector3 BoundsPositionCheck(Vector3 aPoint, Vector3 aHalfBounds)
     {
-        Vector3 returnPoint = aPoint;
+        Vector3 min = transform.position - aHalfBounds;
+        Vector3 max = transform.position + aHalfBounds;
 
-        returnPoint.x = Mathf.Clamp(aPoint.x, -bounds.x, bounds.x);
-        returnPoint.y = Mathf.Clamp(aPoint.y, -bounds.y, bounds.y);
-        returnPoint.z = Mathf.Clamp(aPoint.z, -bounds.z, bounds.z);
+        aPoint.x = Mathf.Clamp(aPoint.x, min.x, max.x);
+        aPoint.y = Mathf.Clamp(aPoint.y, min.y, max.y);
+        aPoint.z = Mathf.Clamp(aPoint.z, min.z, max.z);
 
-        return returnPoint;
+        return aPoint;
     }
 
-    public Vector3 BoundsVelocityCheck(Vector3 aPoint, Vector3 aVelocity, Vector3 aBounds)
+    public Vector3 BoundsVelocityCheck(Vector3 aPoint, Vector3 aHalfBounds)
     {
-        Vector3 returnVelocity = aVelocity;
+        Vector3 min = transform.position - aHalfBounds;
+        Vector3 max = transform.position + aHalfBounds;
+        Vector3 steer = Vector3.zero;
 
-        Vector3 min = transform.position - aBounds;
-        Vector3 max = transform.position - aBounds;
+        if (aPoint.x < min.x) steer.x = (min.x - aPoint.x) + boid_Speed;
+        else if (aPoint.x > max.x) steer.x = (max.x - aPoint.x) - boid_Speed;
 
-        if (aPoint.x < transform.position.x - aBounds.x) returnVelocity.x = 1;
-        if (aPoint.x > aBounds.x ) returnVelocity.x = -1;
-        if (aPoint.y < -aBounds.y) returnVelocity.y = 1;
-        if (aPoint.y > aBounds.y ) returnVelocity.y = -1;
-        if (aPoint.z < -aBounds.z) returnVelocity.z = 1;
-        if (aPoint.z > aBounds.z ) returnVelocity.z = -1;
-        return returnVelocity;
+        if (aPoint.y < min.y) steer.y = (min.y - aPoint.y) + boid_Speed;
+        else if (aPoint.y > max.y) steer.y = (max.y - aPoint.y) - boid_Speed;
+
+        if (aPoint.z < min.z) steer.z = (min.z - aPoint.z) + boid_Speed;
+        else if (aPoint.z > max.z) steer.z = (max.z - aPoint.z) - boid_Speed;
+
+        return steer;
     }
 }
