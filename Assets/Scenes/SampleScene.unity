@@ -44096,7 +44096,6 @@ GameObject:
   m_Component:
   - component: {fileID: 446579325}
   - component: {fileID: 446579328}
-  - component: {fileID: 446579327}
   - component: {fileID: 446579326}
   m_Layer: 0
   m_Name: Camera
@@ -44164,14 +44163,6 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
---- !u!81 &446579327
-AudioListener:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 446579324}
-  m_Enabled: 1
 --- !u!20 &446579328
 Camera:
   m_ObjectHideFlags: 0
@@ -161155,7 +161146,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1803152389}
   - component: {fileID: 1803152392}
-  - component: {fileID: 1803152391}
   - component: {fileID: 1803152390}
   m_Layer: 0
   m_Name: Camera
@@ -161223,14 +161213,6 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
---- !u!81 &1803152391
-AudioListener:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1803152388}
-  m_Enabled: 1
 --- !u!20 &1803152392
 Camera:
   m_ObjectHideFlags: 0
