@@ -34,8 +34,12 @@ public class ThirdPersonWeapon : MonoBehaviour
         Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
 
         Vector3 dir = Camera.main.transform.forward;
-        Projectile bullet = Instantiate(weapon_Projectile, weapon_BarrelEnd.position, Quaternion.identity).GetComponent<Projectile>();
-        if (Physics.Raycast(ray, out hit, 100, weapon_Layermask)) dir = (hit.point - bullet.transform.position).normalized;
+        Projectile bullet = Instantiate(weapon_Projectile, weapon_BarrelEnd.position + weapon_BarrelEnd.forward * 1.5f, Quaternion.identity).GetComponent<Projectile>();
+        if (Physics.Raycast(ray, out hit, 100, weapon_Layermask))
+        {
+            Vector3 hitDir = (hit.point - bullet.transform.position).normalized;
+            if (Vector3.Dot(hitDir, dir) > 0) dir = hitDir;
+        }
 
         bullet.Initialize(dir * weapon_ProjectileSpeed, weapon_Damage);
     }

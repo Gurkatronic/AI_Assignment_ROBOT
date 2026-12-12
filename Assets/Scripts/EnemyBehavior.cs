@@ -39,12 +39,14 @@ public class EnemyBehavior : MonoBehaviour
             controller.SetMoveBuffer(GetPath(new Vector3(14, 0, -14)));
         }
     }
+
     public void MoveNorth() // The most basic way to move the controller (used only for testing)
     {
         Vector2Int myCurrent = controller.GetPosition(transform.position);
         Vector2Int moveForward = myCurrent += new Vector2Int(0, 1);
-        controller.AppendMoveBuffer(moveForward);
+        if (controller.CanStep(myCurrent, moveForward)) controller.AppendMoveBuffer(moveForward);
     }
+
     public List<Vector2Int> GetPath(Vector3 aGoal)
     {
         List<Vector2Int> path = new List<Vector2Int>();
@@ -52,7 +54,10 @@ public class EnemyBehavior : MonoBehaviour
         // In the beginning for your djikstra you might want a start and goal position in gridspace!
         // GetPosition will return a world pos converted to gridspace
         // (it will always return the closest tile to the position you gave)
+
         Vector2Int start = controller.GetPosition(transform.position);
+
+
         Vector2Int goal = controller.GetPosition(aGoal);
 
 
@@ -67,9 +72,6 @@ public class EnemyBehavior : MonoBehaviour
 
         // This current acts as a marker for where i currently am in the algorithm
         Vector2Int current = start;
-
-
-        controller.map.ContainsKey(new Vector2Int(1, 2));
 
         for (int i = 0; i < neighbors.Count; i++)
         {

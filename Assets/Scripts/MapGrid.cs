@@ -21,7 +21,7 @@ public class MapGrid : MonoBehaviour
     }
     #endregion
 
-    public static float MapGridMaxDist = 1;
+    public static float MapGridMaxDist;
     [SerializeField] int CellSize;
     public float GetCellSize => CellSize;
     Dictionary<Vector2Int, GridTile> tiles = new();

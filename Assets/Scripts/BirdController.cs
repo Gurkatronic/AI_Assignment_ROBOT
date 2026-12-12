@@ -40,8 +40,15 @@ public class BirdController : MonoBehaviour
 
     private void Update()
     {
-        for (int x = 0; x < boids.Count; x++)
+        for (int x = boids.Count - 1; x >= 0; x--)
         {
+            if (!boids[x])
+            {
+                boids.RemoveAt(x);
+                continue;
+                // lazy handling of destroyed boids
+            }
+
             List<Boid> neighborboids = new List<Boid>();
 
             Collider[] cols = Physics.OverlapSphere(boids[x].gameObject.transform.position, boid_Range);
@@ -61,45 +68,35 @@ public class BirdController : MonoBehaviour
                     Avoid += boids[x].gameObject.transform.position - c.transform.position;
                 }
             }
-            Avoid = Avoid.magnitude < 0.1f ? boids[x].velocity : Avoid.normalized;
 
             for (int y = 0; y < neighborboids.Count; y++)
             {
                 // We got neighbors! maybe do yo thang here mr VG
             }
 
+            // we don't clamp the position of the boid, we rather steer it back to the bounds if it goes outside
+            Avoid += BoundsVelocityCheck(boids[x].transform.position, boid_Bounds * 0.5f);
+            Avoid = Avoid.magnitude < 0.1f ? boids[x].velocity : Avoid.normalized;
+
             boids[x].velocity = (boids[x].velocity + Avoid).normalized * boid_Speed;
-            boids[x].velocity += BoundsVelocityCheck(boids[x].transform.position, boid_Bounds * 0.5f);
-            boids[x].transform.position = BoundsPositionCheck(boids[x].transform.position, boid_Bounds * 0.5f);
+            boids[x].UpdateBoid(); 
         }
     }
-    public Vector3 BoundsPositionCheck(Vector3 aPoint, Vector3 aHalfBounds)
-    {
-        Vector3 min = transform.position - aHalfBounds;
-        Vector3 max = transform.position + aHalfBounds;
-
-        aPoint.x = Mathf.Clamp(aPoint.x, min.x, max.x);
-        aPoint.y = Mathf.Clamp(aPoint.y, min.y, max.y);
-        aPoint.z = Mathf.Clamp(aPoint.z, min.z, max.z);
-
-        return aPoint;
-    }
-
     public Vector3 BoundsVelocityCheck(Vector3 aPoint, Vector3 aHalfBounds)
     {
         Vector3 min = transform.position - aHalfBounds;
         Vector3 max = transform.position + aHalfBounds;
         Vector3 steer = Vector3.zero;
 
-        if (aPoint.x < min.x) steer.x = (min.x - aPoint.x) + boid_Speed;
-        else if (aPoint.x > max.x) steer.x = (max.x - aPoint.x) - boid_Speed;
+        if (aPoint.x < min.x) steer.x = (min.x - aPoint.x);
+        else if (aPoint.x > max.x) steer.x = (max.x - aPoint.x);
 
-        if (aPoint.y < min.y) steer.y = (min.y - aPoint.y) + boid_Speed;
-        else if (aPoint.y > max.y) steer.y = (max.y - aPoint.y) - boid_Speed;
+        if (aPoint.y < min.y) steer.y = (min.y - aPoint.y);
+        else if (aPoint.y > max.y) steer.y = (max.y - aPoint.y);
 
-        if (aPoint.z < min.z) steer.z = (min.z - aPoint.z) + boid_Speed;
-        else if (aPoint.z > max.z) steer.z = (max.z - aPoint.z) - boid_Speed;
+        if (aPoint.z < min.z) steer.z = (min.z - aPoint.z);
+        else if (aPoint.z > max.z) steer.z = (max.z - aPoint.z);
 
-        return steer;
+        return steer * 10; // steer it HARD
     }
 }
