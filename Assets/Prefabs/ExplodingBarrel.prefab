@@ -95,7 +95,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1006c5b6cbed8b5419215d9b600d6c1f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Destructable
-  Health: 1
+  Health: 5
   OnDestroyObject: {fileID: 9164843200914784041, guid: 512d9a1a63c53ac42896d471304a7057, type: 3}
 --- !u!1001 &1690418160864434703
 PrefabInstance:
