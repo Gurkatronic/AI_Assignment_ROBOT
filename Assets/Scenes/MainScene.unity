@@ -20,11 +20,11 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.212, g: 0.227, b: 0.259, a: 1}
+  m_AmbientSkyColor: {r: 0.21698111, g: 0.21698111, b: 0.21698111, a: 1}
   m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
   m_AmbientIntensity: 1
-  m_AmbientMode: 0
+  m_AmbientMode: 3
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
   m_SkyboxMaterial: {fileID: 2100000, guid: 029b1b516b1210940b807f1b7baa2ba7, type: 2}
   m_HaloStrength: 0.5
@@ -73712,8 +73712,8 @@ MonoBehaviour:
   DropPod: {fileID: 8801346174855251883, guid: ced382f55c1a7034ea1f800764d64cc0, type: 3}
   Enemies: []
   EnemyPrefab: {fileID: 8968501203925193114, guid: d45c3a1790a1ce74f8da009966bdbfa9, type: 3}
-  MaxEnemies: 10
-  EnemyTimer: 4
+  MaxEnemies: 15
+  EnemyTimer: 1
   MaxBoids: 50
   BoidTimer: 2
   birdController: {fileID: 751639453}
@@ -154311,9 +154311,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 25004972978755b4fa10f8c910c7b0e6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ThirdPersonWeapon
-  weapon_FireRate: 4
-  weapon_Damage: 10
-  weapon_ProjectileSpeed: 50
+  weapon_FireRate: 15
+  weapon_Damage: 5
+  weapon_ProjectileSpeed: 80
   weapon_Projectile: {fileID: 7411469983693828256, guid: 1fdf302f4b90bc348a2945a058694284, type: 3}
   weapon_HitEffect: {fileID: 135295317598816897, guid: 7d8a5918d968a3644bdbb3d08f4acc37, type: 3}
   weapon_BarrelEnd: {fileID: 608205505}
