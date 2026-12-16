@@ -1,6 +1,8 @@
 using NaughtyAttributes;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
 
 [RequireComponent(typeof(EnemyController))]
@@ -318,9 +320,17 @@ public class EnemyBehavior : MonoBehaviour
     }
 
     List<Vector2Int> AstarPath(Vector2Int targetPos) {
+
+        //f(n) = g(n) + h(n)
+
+        //        g(n)   cost already paid exact, measured along the path actually taken
+        //h(n)   cost still to pay     estimated by the heuristic function
+        //f(n)   total estimate        the value the priority queue sorts on
+
         Dictionary<Vector2Int, Vector2Int> cameFrom = new();
         Dictionary<Vector2Int, float> tileCost = new();
         Dictionary<Vector2Int, float> prioCost = new();
+        Dictionary<Vector2Int, GridTile> gridTiles = MapGrid.Instance.GetTiles();
 
         Queue<Vector2Int> unvisited = new();
         List<Vector2Int> visited = new();
@@ -340,6 +350,7 @@ public class EnemyBehavior : MonoBehaviour
                 //Debug.Log("Stepcost: " + stepCost);
                 if (!tileCost.ContainsKey(neighbor) || stepCost < tileCost[neighbor]) {
                     if (controller.CanStep(current, neighbor)) {
+                        tileCost[neighbor] = gridTiles[neighbor].gridType.Cost;
                         unvisited.Enqueue(neighbor);
                         cameFrom[neighbor] = current;
                         tileCost[neighbor] = stepCost;
