@@ -30,7 +30,7 @@ public class FireStarter : MonoBehaviour
         unvisitedGrids.Enqueue(startPos);
         visitedGrids.Add(startPos);
 
-        int maxRange = 20;
+        int maxRange = 18;
         int loopCount = 0;
         float spreadTime = 0.5f;
 
@@ -51,8 +51,9 @@ public class FireStarter : MonoBehaviour
                         Vector3 spawnPos = mapGrid.GetTiles()[newDir].tile_object.transform.position;
 
                         GameObject spawnedFire = Instantiate(fireEffect, spawnPos, Quaternion.identity);
-                        float timeDestroy = (maxRange - loopCount) + 0.5f;
+                        float timeDestroy = (maxRange - loopCount) + spreadTime;
                         Destroy(spawnedFire, timeDestroy);
+                        Debug.Log(spawnPos);
                         visitedGrids.Add(newDir);
                         unvisitedGrids.Enqueue(newDir);
                         yield return new WaitForSeconds(0.05f);
@@ -72,14 +73,27 @@ public class FireStarter : MonoBehaviour
         yield return null;
     }
 
-    Vector2Int GetPosition(Vector3 pos) {
+    //Vector2Int GetPosition(Vector3 pos) {
 
-        Vector2Int returnalPos = new Vector2Int();
+    //    Vector2Int returnalPos = new Vector2Int();
 
-        returnalPos.x = Mathf.CeilToInt(pos.x);
-        returnalPos.y = Mathf.CeilToInt(pos.y);
-        
+    //    returnalPos.x = Mathf.CeilToInt(pos.x);
+    //    returnalPos.y = Mathf.CeilToInt(pos.z);
 
-        return returnalPos;
+
+    //    return returnalPos;
+    //}
+
+    public Vector2Int GetPosition(Vector3 world) {
+        Vector2Int returnValue = Vector2Int.zero;
+        float minDist = float.MaxValue;
+        foreach (var t in MapGrid.Instance.GetTiles()) {
+            float curDist = Vector3.Distance(world, t.Value.tile_object.transform.position);
+            if (curDist < minDist) {
+                returnValue = t.Key;
+                minDist = curDist;
+            }
+        }
+        return returnValue;
     }
 }

@@ -28,6 +28,7 @@ public class Director : MonoBehaviour
 
     private void Start()
     {
+        Debug.Log("Max enemies is at: " + MaxEnemies);
         for (int i = 0; i < MaxBoids; i++)
         {
             birdController.SpawnBoid();
