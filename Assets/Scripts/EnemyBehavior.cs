@@ -99,7 +99,9 @@ public class EnemyBehavior : MonoBehaviour
         Vector2Int current = start;
 
         //return BFSPath(goal);
-        return DjikstraPath(goal);
+        //return DjikstraPath(goal);
+        //return AstarPath(goal);
+        return AstarPathing(goal);
 
         //visitedNodes.Add(current);
         //unvisitedNodes.Enqueue(current);
@@ -319,6 +321,60 @@ public class EnemyBehavior : MonoBehaviour
         return path;
     }
 
+    List<Vector2Int> AstarPathing(Vector2Int targetPos) {
+        Dictionary<Vector2Int, Vector2Int> cameFrom = new();
+        Dictionary<Vector2Int, int> costToReach = new();
+        HashSet<Vector2Int> visited = new();
+        List<Vector2Int> path = new();
+        
+
+        PriorityQue<Vector2Int> priorityQue = new();
+        priorityQue.Enqueue(targetPos, 0);
+        costToReach[targetPos] = 0;
+
+        Vector2Int start = controller.GetPosition(transform.position);
+
+        while (priorityQue.Count > 0) {
+            Vector2Int currentNode = priorityQue.Dequeue();
+
+            if (!visited.Add(currentNode))
+                continue;
+
+            if (currentNode == start)
+                break;
+
+            foreach(Vector2Int neighbor in controller.GetNeighbors(currentNode)) {
+                if (visited.Contains(neighbor)) continue;
+                if (!controller.CanStep(currentNode, neighbor)) continue;
+                int terrainCost = controller.map[neighbor].tile.gridType.Cost;
+
+                int moveCost = GetStepCost(neighbor, currentNode) + terrainCost;
+
+
+                int newCost = costToReach[currentNode] + moveCost;
+                if (costToReach.ContainsKey(neighbor) == false || newCost < costToReach[neighbor]) {
+                    costToReach[neighbor] = newCost;
+                    int prio = newCost + DistanceCost(neighbor, start);
+                    priorityQue.Enqueue(neighbor, prio);
+                    cameFrom[neighbor] = currentNode;
+                }
+            }
+        }
+
+        if (cameFrom.ContainsKey(start) == false)
+            return path;
+
+        Vector2Int pathPos = start;
+
+        while (pathPos != targetPos) {
+            pathPos = cameFrom[pathPos];
+            path.Add(pathPos);
+            
+        }
+
+        return path;
+    }
+
     List<Vector2Int> AstarPath(Vector2Int targetPos) {
 
         //f(n) = g(n) + h(n)
@@ -328,7 +384,8 @@ public class EnemyBehavior : MonoBehaviour
         //f(n)   total estimate        the value the priority queue sorts on
 
         Dictionary<Vector2Int, Vector2Int> cameFrom = new();
-        Dictionary<Vector2Int, float> tileCost = new();
+        PriorityQue<Vector2Int> prioQue = new();
+        Dictionary<Vector2Int, int> tileCost = new();
         Dictionary<Vector2Int, float> prioCost = new();
         Dictionary<Vector2Int, GridTile> gridTiles = MapGrid.Instance.GetTiles();
 
@@ -340,29 +397,57 @@ public class EnemyBehavior : MonoBehaviour
         Vector2Int start = controller.GetPosition(transform.position);
         tileCost[start] = 0;
 
-        unvisited.Enqueue(start);
+        prioQue.Enqueue(start, 0);
+        tileCost[start] = 0;
 
-        while (unvisited.Count > 0) {
-            Vector2Int current = unvisited.Dequeue();
+        while(prioQue.Count > 0) {
+            Vector2Int currentNode = prioQue.Dequeue();
 
-            foreach (Vector2Int neighbor in controller.GetNeighbors(current)) {
-                float stepCost = tileCost[current] + GetStepCost(current, neighbor);
-                //Debug.Log("Stepcost: " + stepCost);
-                if (!tileCost.ContainsKey(neighbor) || stepCost < tileCost[neighbor]) {
-                    if (controller.CanStep(current, neighbor)) {
-                        tileCost[neighbor] = gridTiles[neighbor].gridType.Cost;
-                        unvisited.Enqueue(neighbor);
-                        cameFrom[neighbor] = current;
-                        tileCost[neighbor] = stepCost;
-                    }
+            if (currentNode == targetPos)
+                break;
+
+            foreach(Vector2Int neighbor in controller.GetNeighbors(currentNode)) {
+                if (visited.Contains(neighbor)) continue;
+                if (!controller.CanStep(currentNode, neighbor)) continue;
+
+                int neighborCost = 0;
+                if (gridTiles[neighbor].gridType != null)
+                    neighborCost += gridTiles[neighbor].gridType.Cost;
+
+                int newCost = tileCost[currentNode] + neighborCost;
+                if (tileCost.ContainsKey(neighbor) == false || newCost < tileCost[neighbor]) {
+                    tileCost[neighbor] = newCost;
+                    int prio = newCost + DistanceCost(neighbor, currentNode);
+                    prioQue.Enqueue(neighbor, prio);
+                    cameFrom[neighbor] = currentNode;
+                    visited.Add(neighbor);
                 }
             }
-
-            visited.Add(current);
         }
 
-        if (!visited.Contains(start)) {
-            return null;
+
+
+        //while (unvisited.Count > 0) {
+        //    Vector2Int current = unvisited.Dequeue();
+
+        //    foreach (Vector2Int neighbor in controller.GetNeighbors(current)) {
+        //        float stepCost = tileCost[current] + GetStepCost(current, neighbor);
+        //        //Debug.Log("Stepcost: " + stepCost);
+        //        if (!tileCost.ContainsKey(neighbor) || stepCost < tileCost[neighbor]) {
+        //            if (controller.CanStep(current, neighbor)) {
+        //                tileCost[neighbor] = gridTiles[neighbor].gridType.Cost;
+        //                unvisited.Enqueue(neighbor);
+        //                cameFrom[neighbor] = current;
+        //                tileCost[neighbor] = stepCost;
+        //            }
+        //        }
+        //    }
+
+        //    visited.Add(current);
+        //}
+
+        if (!visited.Contains(targetPos)) {
+            return path;
         }
 
         Vector2Int pathPos = targetPos;
@@ -377,18 +462,23 @@ public class EnemyBehavior : MonoBehaviour
     }
 
 
-    float DistanceCost(Vector2Int from, Vector2Int target) {
-        return Mathf.Abs(from.x - target.x) + Mathf.Abs(from.y - target.y);
+    int DistanceCost(Vector2Int from, Vector2Int target) {
+        int dx = Mathf.Abs(from.x - target.x);
+        int dy = Mathf.Abs(from.y - target.y);
+        int minAxis = Mathf.Min(dx, dy);
+        int maxAxis = Mathf.Max(dx, dy);
+
+        return 14 * minAxis + 10 * (maxAxis - minAxis);
     }
 
-    float GetStepCost(Vector2Int from, Vector2Int target) {
+    int GetStepCost(Vector2Int from, Vector2Int target) {
         Vector2Int moveDir = target - from;
 
         if(moveDir.x != 0 && moveDir.y != 0) {
-            return 1.414f;
+            return 14;
         }
         else {
-            return 1f;
+            return 10;
         }
     }
 

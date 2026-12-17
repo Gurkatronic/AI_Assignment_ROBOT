@@ -40,10 +40,8 @@ public class BirdController : MonoBehaviour
 
     private void Update()
     {
-        for (int x = boids.Count - 1; x >= 0; x--)
-        {
-            if (!boids[x])
-            {
+        for (int x = boids.Count - 1; x >= 0; x--) {
+            if (!boids[x]) {
                 boids.RemoveAt(x);
                 continue;
                 // lazy handling of destroyed boids
@@ -54,31 +52,51 @@ public class BirdController : MonoBehaviour
             Collider[] cols = Physics.OverlapSphere(boids[x].gameObject.transform.position, boid_Range);
 
             Vector3 Avoid = new();
-            foreach (Collider c in cols)
-            {
+            foreach (Collider c in cols) {
                 if (c.gameObject == gameObject) continue;
                 Boid b = c.GetComponent<Boid>();
-                if (b != null)
-                {
+                if (b != null) {
                     neighborboids.Add(b); // found a lil birdie gang
                 }
-                else
-                {
+                else {
                     // an obstacle was hit
                     Avoid += boids[x].gameObject.transform.position - c.transform.position;
                 }
             }
+            Vector3 aligmentVector = Vector3.zero;
+            Vector3 cohesionVector = Vector3.zero;
+            Vector3 separationVector = Vector3.zero;
+            int sepCount = 0;
 
-            for (int y = 0; y < neighborboids.Count; y++)
-            {
-                // We got neighbors! maybe do yo thang here mr VG
+            for (int y = 0; y < neighborboids.Count; y++) {
+                aligmentVector += neighborboids[y].velocity;
+
+                cohesionVector += neighborboids[y].transform.position;
+
+                Vector3 sepOffset = boids[x].transform.position - neighborboids[y].transform.position;
+                float distance = sepOffset.magnitude;
+                if(distance > 0.0001f && distance < boid_Range * 0.5f) {
+                    separationVector += sepOffset.normalized * ((boid_Range * 0.5f - distance));
+                    sepCount++;
+                }
+            }
+            if (neighborboids.Count > 0) {
+                aligmentVector /= neighborboids.Count;
+                aligmentVector.Normalize();
+
+                cohesionVector = (cohesionVector / neighborboids.Count) - boids[x].transform.position;
+                cohesionVector.Normalize();
+
+                if(sepCount > 0) {
+                    separationVector /= sepCount;
+                }
             }
 
             // we don't clamp the position of the boid, we rather steer it back to the bounds if it goes outside
             Avoid += BoundsVelocityCheck(boids[x].transform.position, boid_Bounds * 0.5f);
             Avoid = Avoid.magnitude < 0.1f ? boids[x].velocity : Avoid.normalized;
-
-            boids[x].velocity = (boids[x].velocity + Avoid).normalized * boid_Speed;
+            Vector3 flockVector = aligmentVector + cohesionVector + (separationVector*20f);
+            boids[x].velocity = (boids[x].velocity + Avoid + flockVector).normalized * boid_Speed;
             boids[x].UpdateBoid(); 
         }
     }

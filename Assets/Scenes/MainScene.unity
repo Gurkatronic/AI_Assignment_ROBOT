@@ -58933,7 +58933,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93226a89da9779d49bceff79998c22aa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BirdController
-  boid_Bounds: {x: 65, y: 15, z: 65}
+  boid_Bounds: {x: 30, y: 20, z: 30}
   boid_Object: {fileID: 3798657680063975168, guid: f817b5783be698c4da6ebe8dbc309851, type: 3}
   boid_Speed: 3
   boid_Range: 3
@@ -77474,7 +77474,7 @@ MonoBehaviour:
   EnemyPrefab: {fileID: 8968501203925193114, guid: d45c3a1790a1ce74f8da009966bdbfa9, type: 3}
   MaxEnemies: 1
   EnemyTimer: 1
-  MaxBoids: 50
+  MaxBoids: 200
   BoidTimer: 2
   birdController: {fileID: 751639453}
 --- !u!4 &1029293268
@@ -144145,17 +144145,17 @@ MonoBehaviour:
     layerMask:
       serializedVersion: 2
       m_Bits: 128
-    gridTileType: 2
+    gridTileType: 10
   - name: Dirt
     layerMask:
       serializedVersion: 2
       m_Bits: 512
-    gridTileType: 3
+    gridTileType: 20
   - name: Grass
     layerMask:
       serializedVersion: 2
       m_Bits: 256
-    gridTileType: 4
+    gridTileType: 40
 --- !u!4 &1878066575
 Transform:
   m_ObjectHideFlags: 0
@@ -162474,7 +162474,7 @@ MonoBehaviour:
   character_groundCheckRadius: 0.3
   character_groundLayer:
     serializedVersion: 2
-    m_Bits: 1
+    m_Bits: 897
   character_Grounded: 0
   character_groundCheckTransform: {fileID: 80948258}
 --- !u!143 &2119256304

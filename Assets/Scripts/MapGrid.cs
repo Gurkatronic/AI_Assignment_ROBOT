@@ -6,9 +6,9 @@ using Unity.VisualScripting;
 using UnityEngine;
 
 public enum GridTileType { //holds values of stepping cost
-    Asphalt = 2,
-    Dirt = 3,
-    Grass = 4,
+    Asphalt = 10,
+    Dirt = 20,
+    Grass = 40,
 }
 
 [Serializable]
@@ -78,7 +78,7 @@ public class MapGrid : MonoBehaviour
 
             //gridTile.gridType;
 
-            tiles.Add(new Vector2Int((int)dividedPosition.x, (int)dividedPosition.z), new GridTile(t.gameObject));
+            tiles.Add(new Vector2Int((int)dividedPosition.x, (int)dividedPosition.z), gridTile);
             Debug.Log("<SPAM WARNING> cost of grid: " + gridTile.gridType.Cost + " t layer: " + t.gameObject.layer);
         }
     }
