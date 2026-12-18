@@ -89,7 +89,9 @@ public class EnemyBehavior : MonoBehaviour
         //return BFSPath(goal);
         //return DjikstraPath(goal);
         //return AstarPath(goal);
-        return AstarPathing(goal);
+        //return AstarPathing(goal);
+        //return FloodFillPathing(goal);
+        return BFSPathingAgain(goal);
 
         //visitedNodes.Add(current);
         //unvisitedNodes.Enqueue(current);
@@ -238,6 +240,89 @@ public class EnemyBehavior : MonoBehaviour
             }
         }
     }
+
+    List<Vector2Int> FloodFillPathing(Vector2Int goal) {
+        Queue<Vector2Int> unvisited = new();
+        Dictionary<Vector2Int, Vector2Int> cameFrom = new();
+        HashSet<Vector2Int> visited = new();
+
+        List<Vector2Int> path = new();
+
+        Vector2Int start = controller.GetPosition(transform.position);
+        visited.Add(goal);
+        unvisited.Enqueue(goal);
+
+        while(unvisited.Count > 0) {
+            Vector2Int current = unvisited.Dequeue();
+
+            if (current == start)
+                break;
+
+            foreach(Vector2Int neighbor in controller.GetNeighbors(current)) {
+                if (visited.Contains(neighbor)) continue;
+                if (!controller.CanStep(neighbor, current)) continue; //Flipping here because pathing is backwards
+                visited.Add(neighbor);
+                unvisited.Enqueue(neighbor);
+                cameFrom[neighbor] = current; 
+            }
+            
+        }
+
+        if (!visited.Contains(start)) //Check if algoritm has visited the start position
+            return path;
+
+        Vector2Int pathPos = start; //Start adding from start to goal
+        while(pathPos != goal) {
+            pathPos = cameFrom[pathPos]; //Get what tile we visited when we got to this tile
+            path.Add(pathPos);
+        }
+
+        return path;
+    }
+
+    List<Vector2Int> BFSPathingAgain(Vector2Int goal) {
+        Dictionary<Vector2Int, Vector2Int> cameFrom = new();
+        HashSet<Vector2Int> visited = new();
+        Queue<Vector2Int> unvisited = new();
+        List<Vector2Int> path = new();
+
+        Vector2Int start = controller.GetPosition(transform.position);
+        visited.Add(start);
+
+        unvisited.Enqueue(start);
+
+        while(unvisited.Count > 0) {
+            Vector2Int current = unvisited.Dequeue();
+
+            foreach(Vector2Int neighbor in controller.GetNeighbors(current)) {
+                if (visited.Contains(neighbor)) continue;
+                if (!controller.CanStep(current, neighbor)) continue;
+
+                visited.Add(neighbor);
+                unvisited.Enqueue(neighbor);
+                cameFrom[neighbor] = current;
+
+            }
+            Debug.Log(current);
+        }
+
+        if(!visited.Contains(goal)) {
+            return path;
+        }
+
+        Vector2Int pathPos = goal;
+
+        while(pathPos != start) {
+            path.Add(pathPos);
+            pathPos = cameFrom[pathPos];
+            
+        }
+        path.Reverse();
+        return path;
+    }
+
+
+
 
 
     //BFS search pattern
