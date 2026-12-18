@@ -8,7 +8,14 @@ using UnityEngine;
 [RequireComponent(typeof(EnemyController))]
 public class EnemyBehavior : MonoBehaviour
 {
+    public enum EnemyState {
+        Idle,
+        Aiming,
+        Tracking
+    }
     EnemyController controller;
+    [SerializeField] EnemyState currentState = EnemyState.Idle;
+    [SerializeField] int shootRange = 5;
     Transform playerTrans;
     private void Awake()
     {
@@ -20,6 +27,7 @@ public class EnemyBehavior : MonoBehaviour
     private void Start()
     {
         controller.InitializeController();
+        controller.moveComplete += CheckPlayerRange;
 
         // imagine get path would be replaced with "GetDjikstraPath(player.transform.position);"
         List<Vector2Int> path = GetPath(playerTrans.position);
@@ -55,22 +63,6 @@ public class EnemyBehavior : MonoBehaviour
     public List<Vector2Int> GetPath(Vector3 aGoal)
     {
         List<Vector2Int> path = new List<Vector2Int>();
-        Queue<Vector2Int> unvisitedNodes = new();
-        List<Vector2Int> visitedNodes = new();
-
-        List<Vector2Int> directions = new() {
-            new Vector2Int(0,1),
-            new Vector2Int(0,-1),
-            new Vector2Int(1,0),
-            new Vector2Int(-1,0),
-            new Vector2Int(1,1),
-            new Vector2Int(-1,-1),
-            new Vector2Int(1,-1),
-            new Vector2Int(-1,1)
-        };
-
-        Vector2Int prioDirection = GetFastDirection(aGoal);
-
 
         // In the beginning for your djikstra you might want a start and goal position in gridspace!
         // GetPosition will return a world pos converted to gridspace
@@ -88,10 +80,6 @@ public class EnemyBehavior : MonoBehaviour
             return path;
         }
 
-        Vector2Int prioNeighbor = start + prioDirection;
-
-
-        
         // you can get the 8 neighbors of a tile
         
 
@@ -226,6 +214,28 @@ public class EnemyBehavior : MonoBehaviour
             // You add a list of vector2int (the tiles position in gridspace) as the walk buffer.
             // The controller will walk automatically once you add a path to it's buffer.
             controller.SetMoveBuffer(path);
+        }
+    }
+
+    public void CheckPlayerRange(Vector2Int currentPos) {
+        Vector2Int playerPos = controller.GetPosition(playerTrans.position);
+        if (DistanceVectorInt(currentPos, playerPos) > shootRange) return;
+
+        Vector3 origin = transform.position + Vector3.up;
+        Vector3 target = playerTrans.position;
+        Vector3 toTarget = target - origin;
+        float distance = toTarget.magnitude;
+
+        Ray ray = new(origin, toTarget.normalized);
+        Debug.DrawRay(origin, toTarget, Color.red, 1f);
+
+        if (Physics.Raycast(ray, out RaycastHit hit, distance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) {
+            if (hit.transform == playerTrans || hit.transform.IsChildOf(playerTrans)) {
+                currentState = EnemyState.Aiming;
+                controller.AddShootBuffer(playerTrans.position);
+                controller.AddShootBuffer(playerTrans.position);
+                controller.AddShootBuffer(playerTrans.position);
+            }
         }
     }
 
@@ -469,6 +479,11 @@ public class EnemyBehavior : MonoBehaviour
         int maxAxis = Mathf.Max(dx, dy);
 
         return 14 * minAxis + 10 * (maxAxis - minAxis);
+    }
+
+    int DistanceVectorInt(Vector2Int from, Vector2Int target) {
+        Vector2Int rangeDir = from - target;
+        return Mathf.Max(Mathf.Abs(rangeDir.x), Mathf.Abs(rangeDir.y));
     }
 
     int GetStepCost(Vector2Int from, Vector2Int target) {

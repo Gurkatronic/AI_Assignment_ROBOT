@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 // LEGACY CODE,
 // YOU DO NOT HAVE TO TOUCH THIS SCRIPT FOR A PASS
@@ -21,6 +23,7 @@ public class EnemyController : MonoBehaviour, IDamageable
 
     public Dictionary<Vector2Int, TileContext> map = new Dictionary<Vector2Int, TileContext>();
     public List<Vector3> moveBuffer = new List<Vector3>();
+    public Action<Vector2Int> moveComplete;
     public List<Vector3> shootBuffer = new List<Vector3>();
 
     public float Health;
@@ -76,6 +79,7 @@ public class EnemyController : MonoBehaviour, IDamageable
 
         CurrentWorldPosition = moveBuffer[0];
         moveBuffer.RemoveAt(0);
+        moveComplete?.Invoke(GetPosition(CurrentWorldPosition)); //Convert back to vector2int might be expensive
     }
 
     public void AddShootBuffer(Vector3 aPosition)
