@@ -129,7 +129,114 @@ public class EnemyBehavior : Statemachine
         //return BFSPath(goal);
         //return DjikstraPath(goal);
         //return AstarPath(goal);
+<<<<<<< HEAD
         return AstarPathing(goal);
+=======
+        //return AstarPathing(goal);
+        //return FloodFillPathing(goal);
+        return BFSPathingAgain(goal);
+
+        //visitedNodes.Add(current);
+        //unvisitedNodes.Enqueue(current);
+        //Dictionary<Vector2Int, Vector2Int> cameFrom = new();
+        //bool foundGoal = false;
+
+        //int loopDefense = 1000;
+        //int loopCount = 0;
+
+        //while(unvisitedNodes.Count > 0) {
+        //    Vector2Int currentNode = unvisitedNodes.Dequeue();
+            
+
+        //    if (currentNode == goal) {
+        //        foundGoal = true;
+        //        break;
+        //    }
+
+        //    List<Vector2Int> neighbors = controller.GetNeighbors(currentNode);
+
+        //    foreach (Vector2Int neighbor in neighbors) {
+        //        if (!controller.CanStep(currentNode, neighbor)) continue;
+        //        if (visitedNodes.Contains(neighbor)) continue;
+
+        //        visitedNodes.Add(neighbor);
+        //        cameFrom[neighbor] = currentNode;
+        //        unvisitedNodes.Enqueue(neighbor);
+
+        //    }
+
+        //    loopCount++;
+        //}
+
+        //if(foundGoal) {
+        //    Vector2Int step = goal;
+        //    while(step != start) {
+        //        path.Add(step);
+        //        step = cameFrom[step];
+        //    }
+        //    path.Reverse();
+        //}
+
+        //while(unvisitedNodes.Count > 0) {
+        //    List<Vector2Int> neighbors = controller.GetNeighbors(current);
+
+        //    if (neighbors.Contains(prioNeighbor)) {
+        //        unvisitedNodes.Enqueue(prioNeighbor);
+        //    }
+        //    Vector2Int newPos = unvisitedNodes.Dequeue();
+        //    if(controller.CanStep(current, newPos)) {
+        //        path.Add(newPos);
+        //        current = newPos;
+        //        prioNeighbor += prioDirection;
+        //    }
+        //}
+
+        //while(controller.map.ContainsKey(prioNeighbor) && controller.CanStep(current, prioNeighbor)) {
+        //    path.Add(prioNeighbor);
+        //    current = prioNeighbor;
+        //    prioNeighbor += current + prioDirection;
+        //}
+
+        //for (int i = 0; i < neighbors.Count; i++)
+        //{
+        //    // can step will see if you can actually walk to this tile FROM x to y
+        //    // if the tile you want to walk to is too far away it won't work
+        //    // CanStep will also do a IsWalkable check for you.
+        //    if (controller.CanStep(current, neighbors[i]))
+        //    {
+        //        current = neighbors[i];
+        //        path.Add(current);
+        //    }
+        //}
+
+        //// The following code is just filling the path with more tiles going positive in x.
+        //// if at any point i reach a tile that i can't step on, i break the for loop.
+        //for (int i = 0; i < 100; i++)
+        //{
+        //    if (controller.CanStep(current, current + new Vector2Int(1, 0)))
+        //    {
+        //        current = current + new Vector2Int(1, 0);
+        //        path.Add(current);
+        //    }
+        //    else
+        //    {
+        //        break;
+        //    }
+        //}
+
+        //// You can also try to shoot at a position! like the player >:)
+        //// Adding multiple at the same time means that the enemy will
+        //// stop moving and shoot until it's shoot buffer is empty
+
+        //// Remember! The shoot buffer is not part of the grid positions,
+        //// It only lives in world position.
+        //controller.AddShootBuffer(transform.position + new Vector3(10, 0, 0));
+        //controller.AddShootBuffer(transform.position + new Vector3(-10, 0, 0));
+        //controller.AddShootBuffer(transform.position + new Vector3(0, 0, 10));
+        //controller.AddShootBuffer(transform.position + new Vector3(0, 0, -10));
+
+        return path;
+>>>>>>> 1a55252ba4a97aa5fa28a2305d216439d8ed4123
     }
 
     Vector2Int GetFastDirection(Vector3 targetPos) {
@@ -178,6 +285,89 @@ public class EnemyBehavior : Statemachine
             }
         }
     }
+
+    List<Vector2Int> FloodFillPathing(Vector2Int goal) {
+        Queue<Vector2Int> unvisited = new();
+        Dictionary<Vector2Int, Vector2Int> cameFrom = new();
+        HashSet<Vector2Int> visited = new();
+
+        List<Vector2Int> path = new();
+
+        Vector2Int start = controller.GetPosition(transform.position);
+        visited.Add(goal);
+        unvisited.Enqueue(goal);
+
+        while(unvisited.Count > 0) {
+            Vector2Int current = unvisited.Dequeue();
+
+            if (current == start)
+                break;
+
+            foreach(Vector2Int neighbor in controller.GetNeighbors(current)) {
+                if (visited.Contains(neighbor)) continue;
+                if (!controller.CanStep(neighbor, current)) continue; //Flipping here because pathing is backwards
+                visited.Add(neighbor);
+                unvisited.Enqueue(neighbor);
+                cameFrom[neighbor] = current; 
+            }
+            
+        }
+
+        if (!visited.Contains(start)) //Check if algoritm has visited the start position
+            return path;
+
+        Vector2Int pathPos = start; //Start adding from start to goal
+        while(pathPos != goal) {
+            pathPos = cameFrom[pathPos]; //Get what tile we visited when we got to this tile
+            path.Add(pathPos);
+        }
+
+        return path;
+    }
+
+    List<Vector2Int> BFSPathingAgain(Vector2Int goal) {
+        Dictionary<Vector2Int, Vector2Int> cameFrom = new();
+        HashSet<Vector2Int> visited = new();
+        Queue<Vector2Int> unvisited = new();
+        List<Vector2Int> path = new();
+
+        Vector2Int start = controller.GetPosition(transform.position);
+        visited.Add(start);
+
+        unvisited.Enqueue(start);
+
+        while(unvisited.Count > 0) {
+            Vector2Int current = unvisited.Dequeue();
+
+            foreach(Vector2Int neighbor in controller.GetNeighbors(current)) {
+                if (visited.Contains(neighbor)) continue;
+                if (!controller.CanStep(current, neighbor)) continue;
+
+                visited.Add(neighbor);
+                unvisited.Enqueue(neighbor);
+                cameFrom[neighbor] = current;
+
+            }
+            Debug.Log(current);
+        }
+
+        if(!visited.Contains(goal)) {
+            return path;
+        }
+
+        Vector2Int pathPos = goal;
+
+        while(pathPos != start) {
+            path.Add(pathPos);
+            pathPos = cameFrom[pathPos];
+            
+        }
+        path.Reverse();
+        return path;
+    }
+
+
+
 
 
     //BFS search pattern
