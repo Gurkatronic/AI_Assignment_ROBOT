@@ -77474,7 +77474,7 @@ MonoBehaviour:
   EnemyPrefab: {fileID: 8968501203925193114, guid: d45c3a1790a1ce74f8da009966bdbfa9, type: 3}
   MaxEnemies: 1
   EnemyTimer: 1
-  MaxBoids: 200
+  MaxBoids: 2
   BoidTimer: 2
   birdController: {fileID: 751639453}
 --- !u!4 &1029293268

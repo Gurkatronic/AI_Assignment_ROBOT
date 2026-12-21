@@ -51,6 +51,7 @@ public class Director : Statemachine
 
     private void Update() {
         UpdateStatemachine();
+        UpdateEnemies();
     }
 
     private void FixedUpdate() {
@@ -89,8 +90,8 @@ public class Director : Statemachine
 
     public void UpdateEnemies() {
         for(int i = Enemies.Count-1; i >= 0; i--) {
-            if (Enemies[i].TryGetComponent(out EnemyBehavior behavior)) {
-                behavior.UpdateEnemy();
+            if (Enemies[i].TryGetComponent(out Statemachine statemachine)) {
+                statemachine.UpdateStatemachine();
             }
         }
     }

@@ -3,6 +3,9 @@ using System.Collections.Generic;
 using UnityEngine;
 
 public  class State {
+    //This is my attempt just keeping certain actions in lists and then firing them of, no need to inherit anything
+    //Also kept in mind that if you want it to look a bit cleaner you can inherit and write what happens in the different states.
+    //I just think this was a cool way of doing it. Performance better or worse? probably ?better? but messier to read.
     public List<Action> enterActions { get; set; }
     public List<Action> updateActions { get; set; }
     public List<Action> fixedUpdateActions { get; set; }
@@ -38,8 +41,9 @@ public  class State {
     }
 }
 
-public class Statemachine : MonoBehaviour
+public class Statemachine : MonoBehaviour 
 {
+    //Wanted to try and make a more versatile statemachine without states having monobehaviour and being able to modified at run time
     protected List<State> allStates = new();
     protected State currentState;
     public void ChangeState(State state) {
@@ -49,7 +53,7 @@ public class Statemachine : MonoBehaviour
         if(currentState != state && allStates.Contains(state)) {
             currentState?.OnExitState();
             currentState = state;
-            currentState.OnEnterState();
+            currentState?.OnEnterState();
         }
     }
 

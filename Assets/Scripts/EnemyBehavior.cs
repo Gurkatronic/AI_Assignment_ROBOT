@@ -8,6 +8,7 @@ using UnityEngine;
 [RequireComponent(typeof(EnemyController))]
 public class EnemyBehavior : Statemachine
 {
+    [SerializeField] string ActiveState = "";
     EnemyController controller;
 
     [SerializeField] int shootRange = 5;
@@ -15,6 +16,8 @@ public class EnemyBehavior : Statemachine
 
     State idleState = new();
     State trackingState = new();
+    ActionTimer retrackTimer = new(0.5f);
+    ActionTimer idleChillTimer = new(2f);
     State aimingState = new();
     State fleeState = new();
 
@@ -28,44 +31,116 @@ public class EnemyBehavior : Statemachine
     private void Start()
     {
         controller.InitializeController();
-        controller.moveComplete += CheckPlayerRange;
+        //controller.moveComplete += CheckPlayerRange;
 
-        // imagine get path would be replaced with "GetDjikstraPath(player.transform.position);"
-        List<Vector2Int> path = GetPath(playerTrans.position);
+        //// imagine get path would be replaced with "GetDjikstraPath(player.transform.position);"
+        //List<Vector2Int> path = GetPath(playerTrans.position);
 
-        if (path.Count > 0)
-        {
-            // You add a list of vector2int (the tiles position in gridspace) as the walk buffer.
-            // The controller will walk automatically once you add a path to it's buffer.
-            controller.SetMoveBuffer(path);
-        }
+        //if (path.Count > 0)
+        //{
+        //    // You add a list of vector2int (the tiles position in gridspace) as the walk buffer.
+        //    // The controller will walk automatically once you add a path to it's buffer.
+        //    controller.SetMoveBuffer(path);
+        //}
+        PrepareStates();
+        ChangeState(idleState);
     }
 
     void PrepareStates() {
         //idle - make a short walking path and look for the player, if player found start tracking
+        idleState.enterActions.Add(() => ActiveState = "idle state");
         idleState.updateActions.Add(EnemyIdle);
+        idleState.exitActions.Add(idleChillTimer.ResetTimer);
         //tracking - use a pathfinder to find the player move towards, if player is close start aiming
+        trackingState.enterActions.Add(() => ActiveState = "Tracking state");
         trackingState.updateActions.Add(EnemyTracking);
+        trackingState.exitActions.Add(retrackTimer.ResetTimer);
         //aiming - shoot at player x amount of times. See if player is within range, start tracking
+        aimingState.enterActions.Add(() => ActiveState = "Aiming state");
         aimingState.enterActions.Add(EnemyFire);
+        aimingState.updateActions.Add(EnemyAiming);
         //flee - low health move away from the player
+        fleeState.enterActions.Add(() => ActiveState = "Flee state");
         fleeState.updateActions.Add(EnemyFleeing);
+
+        allStates = new() { idleState, trackingState, aimingState, fleeState };
+
+        foreach(State state in allStates) {
+            state.updateActions.Add(controller.UpdateController);
+        }
     }
 
     void EnemyIdle() {
         //find a path to just walk around
-
+        int rangeToTrack = 10;
+        int idleSteps = 6;
         if(controller.moveBuffer.Count <= 0) {
-            //find idle path
+            if (idleChillTimer.UpdateTimer())
+                controller.SetMoveBuffer(GetIdlePath(idleSteps));
+            else {
+                if(DistanceVectorInt(controller.GetPosition(transform.position), controller.GetPosition(playerTrans.position)) < rangeToTrack){
+                    ChangeState(trackingState);
+                    return;
+                }
+            }
+
         }
     }
 
     void EnemyTracking() {
+        Vector2Int current = controller.GetPosition(transform.position);
+        Vector2Int playerPos = controller.GetPosition(playerTrans.position);
 
+        int detectionLost = 15;
+        if (DistanceVectorInt(current, playerPos) > detectionLost) {
+            ChangeState(idleState);
+            return;
+        }
+
+        if (!retrackTimer.UpdateTimer()) return;
+
+        CheckPlayerRange(current);
+        if (currentState == aimingState) return;
+
+        int rangeForRetrack = 0;
+        if (controller.moveBuffer.Count > rangeForRetrack) return;
+
+        
+        controller.SetMoveBuffer(GetPath(playerTrans.position));
     }
 
     void EnemyFleeing() {
-        //Run away from player 
+        //Run away from player
+        if (controller.moveBuffer.Count > 0) return;
+
+        int fearDropRange = 12;
+
+        Vector2Int playerPos = controller.GetPosition(playerTrans.position);
+        Vector2Int current = controller.GetPosition(transform.position);
+
+        if (DistanceVectorInt(current, playerPos) > fearDropRange) {
+            ChangeState(idleState);
+            return;
+        }
+
+        //get the distance away from player and pick the tile with the highest distance
+        Vector2Int bestEscape = current;
+        int bestDistance = DistanceCost(current, playerPos);
+
+        foreach(Vector2Int neighbor in controller.GetNeighbors(current)) {
+            if(controller.CanStep(current, neighbor)) {
+                int neighborDist = DistanceCost(neighbor, playerPos);
+                if(neighborDist > bestDistance) {
+                    bestDistance = neighborDist;
+                    bestEscape = neighbor;
+                }
+            }
+        }
+
+        if (bestEscape != current)
+            controller.AppendMoveBuffer(bestEscape);
+
+
 
         //keep moving away from player
     }
@@ -79,18 +154,38 @@ public class EnemyBehavior : Statemachine
 
         //CheckPlayerRange() if not in range track else keep shooting
     }
+
+    void EnemyAiming() {
+        int shotsBeforeReaim = 2;
+        int aimingRangeOffset = 2;
+
+        if (controller.shootBuffer.Count > shotsBeforeReaim) return;
+
+        if(controller.shootBuffer.Count > 0) {
+            Vector2Int nextShotPos = controller.GetPosition(controller.shootBuffer[0]);
+            if(DistanceVectorInt(nextShotPos, controller.GetPosition(playerTrans.position)) > aimingRangeOffset) {
+                controller.shootBuffer.Clear();
+                CheckPlayerRange(controller.GetPosition(transform.position));
+                return;
+            }
+        }
+        else {
+            ChangeState(trackingState);
+        }
+        
+    }
     public void UpdateEnemy()
     {
-        // This is required to update the controller that moves the enemy and makes it shoot.
-        controller.UpdateController();
+        //// This is required to update the controller that moves the enemy and makes it shoot.
+        //controller.UpdateController();
 
-        //MoveNorth();
+        ////MoveNorth();
 
-        // Maybe update your statemachine here? ;)
-        if (controller.moveBuffer.Count == 0)
-        {
-            controller.SetMoveBuffer(GetPath(playerTrans.position));
-        }
+        //// Maybe update your statemachine here? ;)
+        //if (controller.moveBuffer.Count == 0)
+        //{
+        //    controller.SetMoveBuffer(GetPath(playerTrans.position));
+        //}
     }
 
     public void MoveNorth() // The most basic way to move the controller (used only for testing)
@@ -99,6 +194,32 @@ public class EnemyBehavior : Statemachine
         Vector2Int moveForward = myCurrent += new Vector2Int(0, 1);
         if (controller.CanStep(myCurrent, moveForward)) controller.AppendMoveBuffer(moveForward);
     }
+
+    public List<Vector2Int> GetIdlePath(int steps) {
+        List<Vector2Int> path = new();
+        HashSet<Vector2Int> visited = new();
+        Vector2Int current = controller.GetPosition(transform.position);
+
+        for(int i = 0; i < steps; i++) {
+            List<Vector2Int> validNeighbors = new();
+
+            foreach(Vector2Int neighbor in controller.GetNeighbors(current)) {
+                if(controller.CanStep(current, neighbor) && !visited.Contains(neighbor)) {
+                    validNeighbors.Add(neighbor);
+                }
+            }
+
+            if (validNeighbors.Count <= 0) break;
+
+            Vector2Int randomTile = validNeighbors[Random.Range(0, validNeighbors.Count)];
+            visited.Add(randomTile);
+            current = randomTile;
+            path.Add(randomTile);
+        }
+
+        return path;
+    }
+
 
     public List<Vector2Int> GetPath(Vector3 aGoal)
     {
@@ -129,9 +250,9 @@ public class EnemyBehavior : Statemachine
         //return BFSPath(goal);
         //return DjikstraPath(goal);
         //return AstarPath(goal);
-<<<<<<< HEAD
+
         return AstarPathing(goal);
-=======
+
         //return AstarPathing(goal);
         //return FloodFillPathing(goal);
         return BFSPathingAgain(goal);
@@ -236,7 +357,7 @@ public class EnemyBehavior : Statemachine
         //controller.AddShootBuffer(transform.position + new Vector3(0, 0, -10));
 
         return path;
->>>>>>> 1a55252ba4a97aa5fa28a2305d216439d8ed4123
+
     }
 
     Vector2Int GetFastDirection(Vector3 targetPos) {
@@ -279,9 +400,6 @@ public class EnemyBehavior : Statemachine
             if (hit.transform == playerTrans || hit.transform.IsChildOf(playerTrans)) {
                 //change state to shooting here
                 ChangeState(aimingState);
-                controller.AddShootBuffer(playerTrans.position);
-                controller.AddShootBuffer(playerTrans.position);
-                controller.AddShootBuffer(playerTrans.position);
             }
         }
     }
@@ -605,5 +723,17 @@ public class EnemyBehavior : Statemachine
             return 10;
         }
     }
+
+    [Button("Idle state")]
+    public void SwitchStateIdle() => ChangeState(idleState);
+
+    [Button("Tracking state")]
+    public void SwitchStateTracking() => ChangeState(trackingState);
+
+    [Button("Aiming state")]
+    public void SwitchStateAiming() => ChangeState(aimingState);
+
+    [Button("Flee state")]
+    public void SwitchStateFlee() => ChangeState(fleeState);
 
 }
