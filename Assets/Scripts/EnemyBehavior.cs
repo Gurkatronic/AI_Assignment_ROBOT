@@ -6,17 +6,18 @@ using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
 
 [RequireComponent(typeof(EnemyController))]
-public class EnemyBehavior : MonoBehaviour
+public class EnemyBehavior : Statemachine
 {
-    public enum EnemyState {
-        Idle,
-        Aiming,
-        Tracking
-    }
     EnemyController controller;
-    [SerializeField] EnemyState currentState = EnemyState.Idle;
+
     [SerializeField] int shootRange = 5;
     Transform playerTrans;
+
+    State idleState = new();
+    State trackingState = new();
+    State aimingState = new();
+    State fleeState = new();
+
     private void Awake()
     {
         // controller has the animations + moving + shooting
@@ -39,7 +40,46 @@ public class EnemyBehavior : MonoBehaviour
             controller.SetMoveBuffer(path);
         }
     }
-    private void Update()
+
+    void PrepareStates() {
+        //idle - make a short walking path and look for the player, if player found start tracking
+        idleState.updateActions.Add(EnemyIdle);
+        //tracking - use a pathfinder to find the player move towards, if player is close start aiming
+        trackingState.updateActions.Add(EnemyTracking);
+        //aiming - shoot at player x amount of times. See if player is within range, start tracking
+        aimingState.enterActions.Add(EnemyFire);
+        //flee - low health move away from the player
+        fleeState.updateActions.Add(EnemyFleeing);
+    }
+
+    void EnemyIdle() {
+        //find a path to just walk around
+
+        if(controller.moveBuffer.Count <= 0) {
+            //find idle path
+        }
+    }
+
+    void EnemyTracking() {
+
+    }
+
+    void EnemyFleeing() {
+        //Run away from player 
+
+        //keep moving away from player
+    }
+
+    void EnemyFire() {
+        int burst = 4;
+        
+        for(int i = 0; i < burst; i++) {
+            controller.AddShootBuffer(playerTrans.position);
+        }
+
+        //CheckPlayerRange() if not in range track else keep shooting
+    }
+    public void UpdateEnemy()
     {
         // This is required to update the controller that moves the enemy and makes it shoot.
         controller.UpdateController();
@@ -90,107 +130,6 @@ public class EnemyBehavior : MonoBehaviour
         //return DjikstraPath(goal);
         //return AstarPath(goal);
         return AstarPathing(goal);
-
-        //visitedNodes.Add(current);
-        //unvisitedNodes.Enqueue(current);
-        //Dictionary<Vector2Int, Vector2Int> cameFrom = new();
-        //bool foundGoal = false;
-
-        //int loopDefense = 1000;
-        //int loopCount = 0;
-
-        //while(unvisitedNodes.Count > 0) {
-        //    Vector2Int currentNode = unvisitedNodes.Dequeue();
-            
-
-        //    if (currentNode == goal) {
-        //        foundGoal = true;
-        //        break;
-        //    }
-
-        //    List<Vector2Int> neighbors = controller.GetNeighbors(currentNode);
-
-        //    foreach (Vector2Int neighbor in neighbors) {
-        //        if (!controller.CanStep(currentNode, neighbor)) continue;
-        //        if (visitedNodes.Contains(neighbor)) continue;
-
-        //        visitedNodes.Add(neighbor);
-        //        cameFrom[neighbor] = currentNode;
-        //        unvisitedNodes.Enqueue(neighbor);
-
-        //    }
-
-        //    loopCount++;
-        //}
-
-        //if(foundGoal) {
-        //    Vector2Int step = goal;
-        //    while(step != start) {
-        //        path.Add(step);
-        //        step = cameFrom[step];
-        //    }
-        //    path.Reverse();
-        //}
-
-        //while(unvisitedNodes.Count > 0) {
-        //    List<Vector2Int> neighbors = controller.GetNeighbors(current);
-
-        //    if (neighbors.Contains(prioNeighbor)) {
-        //        unvisitedNodes.Enqueue(prioNeighbor);
-        //    }
-        //    Vector2Int newPos = unvisitedNodes.Dequeue();
-        //    if(controller.CanStep(current, newPos)) {
-        //        path.Add(newPos);
-        //        current = newPos;
-        //        prioNeighbor += prioDirection;
-        //    }
-        //}
-
-        //while(controller.map.ContainsKey(prioNeighbor) && controller.CanStep(current, prioNeighbor)) {
-        //    path.Add(prioNeighbor);
-        //    current = prioNeighbor;
-        //    prioNeighbor += current + prioDirection;
-        //}
-
-        //for (int i = 0; i < neighbors.Count; i++)
-        //{
-        //    // can step will see if you can actually walk to this tile FROM x to y
-        //    // if the tile you want to walk to is too far away it won't work
-        //    // CanStep will also do a IsWalkable check for you.
-        //    if (controller.CanStep(current, neighbors[i]))
-        //    {
-        //        current = neighbors[i];
-        //        path.Add(current);
-        //    }
-        //}
-
-        //// The following code is just filling the path with more tiles going positive in x.
-        //// if at any point i reach a tile that i can't step on, i break the for loop.
-        //for (int i = 0; i < 100; i++)
-        //{
-        //    if (controller.CanStep(current, current + new Vector2Int(1, 0)))
-        //    {
-        //        current = current + new Vector2Int(1, 0);
-        //        path.Add(current);
-        //    }
-        //    else
-        //    {
-        //        break;
-        //    }
-        //}
-
-        //// You can also try to shoot at a position! like the player >:)
-        //// Adding multiple at the same time means that the enemy will
-        //// stop moving and shoot until it's shoot buffer is empty
-
-        //// Remember! The shoot buffer is not part of the grid positions,
-        //// It only lives in world position.
-        //controller.AddShootBuffer(transform.position + new Vector3(10, 0, 0));
-        //controller.AddShootBuffer(transform.position + new Vector3(-10, 0, 0));
-        //controller.AddShootBuffer(transform.position + new Vector3(0, 0, 10));
-        //controller.AddShootBuffer(transform.position + new Vector3(0, 0, -10));
-
-        return path;
     }
 
     Vector2Int GetFastDirection(Vector3 targetPos) {
@@ -231,7 +170,8 @@ public class EnemyBehavior : MonoBehaviour
 
         if (Physics.Raycast(ray, out RaycastHit hit, distance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) {
             if (hit.transform == playerTrans || hit.transform.IsChildOf(playerTrans)) {
-                currentState = EnemyState.Aiming;
+                //change state to shooting here
+                ChangeState(aimingState);
                 controller.AddShootBuffer(playerTrans.position);
                 controller.AddShootBuffer(playerTrans.position);
                 controller.AddShootBuffer(playerTrans.position);
@@ -434,27 +374,6 @@ public class EnemyBehavior : MonoBehaviour
                 }
             }
         }
-
-
-
-        //while (unvisited.Count > 0) {
-        //    Vector2Int current = unvisited.Dequeue();
-
-        //    foreach (Vector2Int neighbor in controller.GetNeighbors(current)) {
-        //        float stepCost = tileCost[current] + GetStepCost(current, neighbor);
-        //        //Debug.Log("Stepcost: " + stepCost);
-        //        if (!tileCost.ContainsKey(neighbor) || stepCost < tileCost[neighbor]) {
-        //            if (controller.CanStep(current, neighbor)) {
-        //                tileCost[neighbor] = gridTiles[neighbor].gridType.Cost;
-        //                unvisited.Enqueue(neighbor);
-        //                cameFrom[neighbor] = current;
-        //                tileCost[neighbor] = stepCost;
-        //            }
-        //        }
-        //    }
-
-        //    visited.Add(current);
-        //}
 
         if (!visited.Contains(targetPos)) {
             return path;
