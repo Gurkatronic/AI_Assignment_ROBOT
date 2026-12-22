@@ -15,9 +15,9 @@ public class EnemyBehavior : Statemachine
     Transform playerTrans;
 
     State idleState = new();
+    ActionTimer idleChillTimer = new(2f);
     State trackingState = new();
     ActionTimer retrackTimer = new(0.5f);
-    ActionTimer idleChillTimer = new(2f);
     State aimingState = new();
     State fleeState = new();
 
@@ -31,19 +31,10 @@ public class EnemyBehavior : Statemachine
     private void Start()
     {
         controller.InitializeController();
-        //controller.moveComplete += CheckPlayerRange;
-
-        //// imagine get path would be replaced with "GetDjikstraPath(player.transform.position);"
-        //List<Vector2Int> path = GetPath(playerTrans.position);
-
-        //if (path.Count > 0)
-        //{
-        //    // You add a list of vector2int (the tiles position in gridspace) as the walk buffer.
-        //    // The controller will walk automatically once you add a path to it's buffer.
-        //    controller.SetMoveBuffer(path);
-        //}
         PrepareStates();
         ChangeState(idleState);
+
+        controller.lowHealthPing += SwitchStateFlee;
     }
 
     void PrepareStates() {
@@ -59,6 +50,7 @@ public class EnemyBehavior : Statemachine
         aimingState.enterActions.Add(() => ActiveState = "Aiming state");
         aimingState.enterActions.Add(EnemyFire);
         aimingState.updateActions.Add(EnemyAiming);
+        aimingState.exitActions.Add(() => controller.shootBuffer.Clear());
         //flee - low health move away from the player
         fleeState.enterActions.Add(() => ActiveState = "Flee state");
         fleeState.updateActions.Add(EnemyFleeing);
@@ -83,7 +75,6 @@ public class EnemyBehavior : Statemachine
                     return;
                 }
             }
-
         }
     }
 
@@ -91,15 +82,15 @@ public class EnemyBehavior : Statemachine
         Vector2Int current = controller.GetPosition(transform.position);
         Vector2Int playerPos = controller.GetPosition(playerTrans.position);
 
+        if (!retrackTimer.UpdateTimer()) return;
+
         int detectionLost = 15;
         if (DistanceVectorInt(current, playerPos) > detectionLost) {
             ChangeState(idleState);
             return;
         }
 
-        if (!retrackTimer.UpdateTimer()) return;
-
-        CheckPlayerRange(current);
+        if (CheckPlayerRange(current, shootRange)) ChangeState(aimingState);
         if (currentState == aimingState) return;
 
         int rangeForRetrack = 0;
@@ -110,7 +101,6 @@ public class EnemyBehavior : Statemachine
     }
 
     void EnemyFleeing() {
-        //Run away from player
         if (controller.moveBuffer.Count > 0) return;
 
         int fearDropRange = 12;
@@ -139,25 +129,30 @@ public class EnemyBehavior : Statemachine
 
         if (bestEscape != current)
             controller.AppendMoveBuffer(bestEscape);
-
-
-
-        //keep moving away from player
     }
 
     void EnemyFire() {
         int burst = 4;
-        
-        for(int i = 0; i < burst; i++) {
-            controller.AddShootBuffer(playerTrans.position);
-        }
+        Vector3 shootOffset = new Vector3();
 
-        //CheckPlayerRange() if not in range track else keep shooting
+        shootOffset.x = Random.Range(-0.5f, 0.5f);
+        shootOffset.y = Random.Range(-0.2f, 0.2f);
+        shootOffset.z = Random.Range(-0.3f, 0.3f);
+
+        float intensity = Random.Range(-0.5f, 0.7f);
+
+        //Just adding some randomness to the shooting
+
+        for (int i = 0; i < burst; i++) {
+            controller.AddShootBuffer(playerTrans.position + (shootOffset* i*intensity));
+        }
     }
 
     void EnemyAiming() {
         int shotsBeforeReaim = 2;
         int aimingRangeOffset = 2;
+        
+        
 
         if (controller.shootBuffer.Count > shotsBeforeReaim) return;
 
@@ -165,7 +160,7 @@ public class EnemyBehavior : Statemachine
             Vector2Int nextShotPos = controller.GetPosition(controller.shootBuffer[0]);
             if(DistanceVectorInt(nextShotPos, controller.GetPosition(playerTrans.position)) > aimingRangeOffset) {
                 controller.shootBuffer.Clear();
-                CheckPlayerRange(controller.GetPosition(transform.position));
+                if(CheckPlayerRange(controller.GetPosition(transform.position), shootRange)) { EnemyFire(); }
                 return;
             }
         }
@@ -176,16 +171,7 @@ public class EnemyBehavior : Statemachine
     }
     public void UpdateEnemy()
     {
-        //// This is required to update the controller that moves the enemy and makes it shoot.
-        //controller.UpdateController();
-
-        ////MoveNorth();
-
-        //// Maybe update your statemachine here? ;)
-        //if (controller.moveBuffer.Count == 0)
-        //{
-        //    controller.SetMoveBuffer(GetPath(playerTrans.position));
-        //}
+        //old stuff
     }
 
     public void MoveNorth() // The most basic way to move the controller (used only for testing)
@@ -384,9 +370,9 @@ public class EnemyBehavior : Statemachine
         }
     }
 
-    public void CheckPlayerRange(Vector2Int currentPos) {
+    public bool CheckPlayerRange(Vector2Int currentPos, float detectionRange) {
         Vector2Int playerPos = controller.GetPosition(playerTrans.position);
-        if (DistanceVectorInt(currentPos, playerPos) > shootRange) return;
+        if (DistanceVectorInt(currentPos, playerPos) > detectionRange) return false;
 
         Vector3 origin = transform.position + Vector3.up;
         Vector3 target = playerTrans.position;
@@ -399,9 +385,10 @@ public class EnemyBehavior : Statemachine
         if (Physics.Raycast(ray, out RaycastHit hit, distance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) {
             if (hit.transform == playerTrans || hit.transform.IsChildOf(playerTrans)) {
                 //change state to shooting here
-                ChangeState(aimingState);
+                return true;
             }
         }
+        return false;
     }
 
     List<Vector2Int> FloodFillPathing(Vector2Int goal) {
@@ -722,6 +709,10 @@ public class EnemyBehavior : Statemachine
         else {
             return 10;
         }
+    }
+
+    private void OnDestroy() {
+        controller.lowHealthPing -= SwitchStateFlee;
     }
 
     [Button("Idle state")]

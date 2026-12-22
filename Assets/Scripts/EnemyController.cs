@@ -27,12 +27,19 @@ public class EnemyController : MonoBehaviour, IDamageable
     public List<Vector3> shootBuffer = new List<Vector3>();
 
     public float Health;
+    public float lowHealthThreshold;
+    public float lowHealthDivider = 5;
+    public Action lowHealthPing;
 
     const float fireRate = 0.7f;
     float nextFire = 0;
     bool isDead = false;
 
     Vector3 CurrentWorldPosition;
+
+    private void Awake() {
+        lowHealthThreshold = Health / lowHealthDivider;
+    }
     public void InitializeController()
     {
         Director.Instance.AddEnemy(this);
@@ -204,6 +211,9 @@ public class EnemyController : MonoBehaviour, IDamageable
     {
         Health -= someDamage;
         SoundManager.Instance.SpawnWorldSoundFX(SFX_Hit, transform.position);
+
+        if (Health < lowHealthThreshold) lowHealthPing?.Invoke();
+
         if (Health > 0 || isDead) return;
 
         if(Director.Instance.HasEnemy(this)) Director.Instance.RemoveEnemy(this);    

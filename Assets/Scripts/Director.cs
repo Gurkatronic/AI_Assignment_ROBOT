@@ -39,7 +39,9 @@ public class Director : Statemachine
         playState.updateActions.Add(UpdateEnemies);
 
         pauseState.enterActions.Add(() => Debug.Log("Im paused"));
-        pauseState.enterActions.Add(() => Debug.Log("Im unpaused now lol"));
+        pauseState.enterActions.Add(() => Time.timeScale = 0);
+        pauseState.exitActions.Add(() => Time.timeScale = 1);
+        pauseState.exitActions.Add(() => Debug.Log("Im unpaused now lol"));
 
 
         allStates.Add(playState);
@@ -51,7 +53,6 @@ public class Director : Statemachine
 
     private void Update() {
         UpdateStatemachine();
-        UpdateEnemies();
     }
 
     private void FixedUpdate() {
